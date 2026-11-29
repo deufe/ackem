@@ -519,7 +519,7 @@ export function SettingsPage(): JSX.Element {
         </SettingsGroup>}
 
         {activeId === 'settings-mobile-weixin' && <WeixinConnectSection />}
-        {activeId === 'settings-mobile-qq' && <MobileComingSoonSection platform="qq" />}
+        {activeId === 'settings-mobile-qq' && <QqConnectSection />}
         {activeId === 'settings-mobile-telegram' && <MobileComingSoonSection platform="telegram" />}
 
         {activeId === 'settings-models' && <SettingsGroup
