@@ -1,6 +1,6 @@
 import { peekChannelPlan } from './channel/lastPlan'
 import { guardReplyText } from './channel/outputGuard'
-import { saveState } from './engine/state-persistence'
+import { loadState, saveState } from './engine/state-persistence'
 import { FactStore, defaultFactsPath } from './memory/factStore'
 import { KnowledgeGraph, defaultKgPath } from './memory/knowledgeGraph'
 import { workingMemory } from './memory/workingMemory'
@@ -198,7 +198,24 @@ async function finalizeTurnSyncPhase(args: {
     lastExchange.assistantText = assistantText
   }
 
-  saveState(dataRoot, p.newState, sid)
+  // 流式期间可能有其它更新已落盘：以最新状态为准，避免旧快照回滚
+  const fresh = loadState(dataRoot, sid)
+  const toSave = fresh && fresh.lastActive > p.newState.lastActive ? fresh : p.newState
+  const persistState = (s: FullState): void => {
+    try {
+      saveState(dataRoot, s, sid)
+    } catch (e) {
+      log.warn('state save failed, retrying once', { error: e instanceof Error ? e.message : String(e) })
+      setTimeout(() => {
+        try {
+          saveState(dataRoot, s, sid)
+        } catch {
+          // 二次失败留给下一回合修复
+        }
+      }, 3_000)
+    }
+  }
+  persistState(toSave)
   const surface = readPendingSurface(p)
 
   if (p.prevState) {

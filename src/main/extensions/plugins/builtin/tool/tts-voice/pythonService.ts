@@ -57,6 +57,8 @@ export class PythonVoiceService {
   private baseUrl: string = ''
   private pythonSpec: PythonLaunchSpec | null = null
   private lastStartError: string | null = null
+  /** 本轮启动发现端口上已有健康实例，直接复用，不重复拉起 */
+  private adoptingExisting = false
   private ttsEngine: VoiceServiceStartOptions['ttsEngine'] = 'auto'
 
   get currentState(): ServiceState {
@@ -96,10 +98,17 @@ export class PythonVoiceService {
     }
     if (this.state === 'ready' || this.state === 'starting') return true
     this.setState('starting')
+    this.adoptingExisting = false
 
     // Find available port
     this.port = await this.findPort()
     this.baseUrl = `http://127.0.0.1:${this.port}`
+
+    // 已有健康实例在跑：直接复用，跳过拉起与健康等待
+    if (this.adoptingExisting) {
+      this.setState('ready')
+      return true
+    }
 
     // Locate Python service script
     const servicePath = getVoiceServiceScriptPath()
@@ -288,10 +297,11 @@ export class PythonVoiceService {
           signal: AbortSignal.timeout(1000)
         })
         if (resp.ok) {
-          // Port already has a voice service running
+          // Port already has a voice service running — adopt it instead of spawning a second one
           const data = (await resp.json()) as HealthStatus
+          this.adoptingExisting = true
           this.port = p
-          return data.port
+          return data.port || p
         }
       } catch {
         // Port not in use — good, we can use it

@@ -97,6 +97,10 @@ async function tickCompanionHarass(): Promise<void> {
     const settings = loadSettings()
     if (!settings.companionHarassEnabled || !canSendCompanionInitiative()) return
 
+    // 深夜不打扰：只在 8:00–22:00 发主动消息
+    const hour = new Date().getHours()
+    if (hour < 8 || hour >= 22) return
+
     if (!shouldHarassTickForPersonality(settings.personalityPresetId)) {
       log.debug('harass tick skipped for low-initiative personality', {
         presetId: settings.personalityPresetId

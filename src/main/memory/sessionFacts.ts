@@ -11,6 +11,8 @@ const CROSS_SESSION_SUBCATEGORIES = new Set([
 export function isCrossSessionFact(f: MemoryFact): boolean {
   const src = f.sourceSessionId?.trim()
   if (!src) return true
+  // 文档导入的事实全局可见：不属于任何聊天会话，不能被会话过滤吞掉
+  if (src === '__import__') return true
   if (f.tier === 'core') return true
   if (f.factLayer === 'consolidated') return true
   if (
