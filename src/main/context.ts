@@ -10,6 +10,8 @@ import { resolveDataRoot } from './paths'
 import type { ChunkRecord, IndexSnapshot } from './indexer'
 import { buildSystemPrompt } from './prompt/main-chat'
 import { buildPresenceBoundaryBlock } from './prompt/presence-boundary'
+import { buildVirtualLifeBlock } from './prompt/virtualLife'
+import { ensureVirtualLifeState } from './companion/virtualLifeState'
 import { createLogger } from './logger'
 import { searchChunks } from './indexer'
 import { assertReadableUnderDataRoot } from './whitelist'
@@ -252,9 +254,20 @@ export function assembleMessages(args: BuildContextArgs): ChatMessage[] {
   const taskFacts=captureTaskContext(dataRoot)
   const imgs = (userImages ?? []).filter((u) => typeof u === 'string' && u.length > 0)
   if (imgs.length > 0) log.info('multimodal turn', { images: imgs.length })
+  // 虚拟生活设定：独立于人格；状态持久化（同段保持、跨段轮换），失败不影响正常对话
+  let virtualLifeBlock = ''
+  try {
+    virtualLifeBlock = buildVirtualLifeBlock({
+      state: ensureVirtualLifeState(dataRoot),
+      channel
+    })
+  } catch (e) {
+    log.warn('virtual life block failed', { error: e instanceof Error ? e.message : String(e) })
+  }
   const sysParts = [
     buildSystemPrompt(settings),
     buildPresenceBoundaryBlock(channel ?? 'ui'),
+    virtualLifeBlock,
     tierA,
     userInfo ? `【关于 ta 的笔记 · 仅供你内心参考】\n${userInfo}` : '',
     psycheWithHint,
