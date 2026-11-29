@@ -1,6 +1,6 @@
 # 💫 Ackem
 
-![Version](https://img.shields.io/badge/Version-2.0.0-orange?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-2.0.1-orange?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)
 ![Local First](https://img.shields.io/badge/Data-Local--First-2ea043?style=for-the-badge)
@@ -10,7 +10,7 @@
 **Ackem** · **A**.C.K.E.M — 保持情感记忆的自主伙伴  
 *Autonomous Companion Keeping Emotional Memory*
 
-**Ackem v2.0.0（社区桌面版）** — 运行在你 Windows / macOS 电脑上的 **本地优先** AI 伴侣。自备大模型（云端或本机），Ackem 负责对话、记忆、情绪与关系、桌宠陪伴 — **数据都在本机硬盘**。本仓库基于原作者 [JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem) v1.0.0 继续开发。
+**Ackem v2.0.1（社区桌面版）** — 运行在你 Windows / macOS 电脑上的 **本地优先** AI 伴侣。自备大模型（云端或本机），Ackem 负责对话、记忆、情绪与关系、桌宠陪伴 — **数据都在本机硬盘**。本仓库基于原作者 [JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem) v1.0.0 继续开发。当前 2.0.1 聚焦体验优化：虚拟生活设定、标点与聊天语气、代码分窗、QQ 设置恢复等（详见 [CHANGELOG](./CHANGELOG.md)）。
 
 > **源码**：[本仓库](https://github.com/deufe/ackem) · 上游原作：[JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem)  
 > **下载**：[本仓库 Releases](https://github.com/deufe/ackem/releases)（macOS dmg，开箱即用） · 上游 [GitHub Releases](https://github.com/JasonLiu0826/Ackem/releases) · [Gitee Releases](https://gitee.com/jason_2005/ackem/releases)  
@@ -33,6 +33,21 @@ Ackem **不是**网页聊天框，而是常驻桌面的 Windows 应用：系统�
 | 🔒 **本地优先** | 个人数据在 exe 旁 `./data/` — **官方 zip 不含** `data/` |
 
 **你需要：** Windows 10/11 64 位或 macOS（Apple Silicon） · 大模型 API 或本机推理服务 · 首次启动约 10–30 秒（embedding 模型解压一次）。绿色版 **无需 Node.js**。
+
+---
+
+## 🆕 v2.0.1 更新（2026-11-29）
+
+- **虚拟生活设定**：固定的城市公寓（卧室 / 客厅 / 书房 / 厨房 + 落地窗），按本地时间挑选居家活动；
+  状态持久化且同一时段保持，不再前后矛盾；问真实身份 / 真实位置时如实回答。
+- **聊天标点与语气**：气泡结尾去句号、句中句号改逗号；短问句按聊天短答，不再突然变百科，
+  只有明确要「详细 / 原理 / 清单」才展开成纸面卡。
+- **Ackem Code 独立窗口**：点「代码」在独立窗口打开编程工作台，与聊天分窗。
+- **QQ 设置界面恢复**：扫码登录 / 连接状态 / 机主绑定等真实组件重新进入构建产物。
+- **稳定性**：主动消息 8:00–22:00 静默、语音服务复用已有实例、导入文档事实全局可见、
+  回合状态落盘以最新值为准并重试。
+
+完整变更见 [CHANGELOG](./CHANGELOG.md#201---2026-11-29)。
 
 ---
 
@@ -173,6 +188,8 @@ Ackem 是 **本地优先** 的 Windows 桌面程序：你配置大模型接口�
 | 文件 | 大小 | SHA256 |
 |---|---|---|
 | `Ackem-2.0.0-mac-arm64.dmg` | 1.1 GB | `e1c0d8e0e0b6d86e34219e51ac952c13b4915ab39b905e0069d031a20c82598f` |
+
+> v2.0.1 为源码层更新，上表安装包仍为 v2.0.0；需要 2.0.1 安装包时，请按下方「从源码构建」在 2.0.1 代码上打包。
 
 > ⚠️ 本构建为社区版，**未经 Apple 公证**。首次打开时 macOS 会提示「已损坏，无法打开」或「无法验证开发者」——**这是正常现象，文件没有损坏**。按下面两步操作即可。
 

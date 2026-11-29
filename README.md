@@ -1,6 +1,6 @@
 # 💫 Ackem
 
-![Version](https://img.shields.io/badge/Version-2.0.0-orange?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-2.0.1-orange?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)
 ![Local First](https://img.shields.io/badge/Data-Local--First-2ea043?style=for-the-badge)
@@ -9,7 +9,7 @@
 
 **Ackem** · **A**.C.K.E.M — **A**utonomous **C**ompanion **K**eeping **E**motional **M**emory
 
-**Ackem v2.0.0 (community desktop build)** — A **local-first** AI companion for Windows and macOS. Bring your own LLM (cloud or local); Ackem handles chat, memory, emotion, relationship state, and desktop presence — **all on your hard drive**. This repository continues development on top of the original [JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem) v1.0.0.
+**Ackem v2.0.1 (community desktop build)** — A **local-first** AI companion for Windows and macOS. Bring your own LLM (cloud or local); Ackem handles chat, memory, emotion, relationship state, and desktop presence — **all on your hard drive**. This repository continues development on top of the original [JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem) v1.0.0. v2.0.1 focuses on polish: a virtual life setting, punctuation and chat tone, the Code window split from chat, and the restored QQ settings UI (see [CHANGELOG](./CHANGELOG.md)).
 
 > **Source**: [this repo](https://github.com/deufe/ackem) · upstream: [JasonLiu0826/Ackem](https://github.com/JasonLiu0826/ackem) · [Gitee mirror](https://gitee.com/jason_2005/ackem)  
 > **Download**: [releases of this repo](https://github.com/deufe/ackem/releases) (macOS dmg, ready to run) · upstream [GitHub Releases](https://github.com/JasonLiu0826/Ackem/releases) · [Gitee Releases](https://gitee.com/jason_2005/ackem/releases)  
@@ -32,6 +32,18 @@ Ackem is **not** a web chat box — it is a Windows desktop app that stays with 
 | 🔒 **Local-first** | Personal data lives in `./data/` next to the exe — **not** bundled in the release zip |
 
 **You need:** Windows 10/11 64-bit or macOS (Apple Silicon) · an LLM API key or local server · ~10–30 s on first launch (embedding model extracts once). **No Node.js required** for the green release.
+
+---
+
+## 🆕 What's new in v2.0.1 (2026-11-29)
+
+- **Virtual life setting**: a fixed city apartment (bedroom / living room / study / kitchen plus floor-to-ceiling windows); activities follow local time and persist across turns, so she no longer contradicts herself. Real identity / location questions are answered honestly.
+- **Punctuation and chat tone**: trailing Chinese periods are dropped and mid-sentence periods become commas; short questions get short in-character answers instead of a sudden encyclopedia dump — long cards only on explicit "details / principles / checklist" requests.
+- **Ackem Code in its own window**: the Code entry opens a separate workbench window, so coding sessions no longer mix into the chat window.
+- **QQ settings restored**: QR login / connection status / owner binding components are back in the build.
+- **Stability**: proactive messages only 8:00–22:00, the voice service reuses a healthy instance, imported document facts are globally visible, and turn state is persisted newest-wins with one retry.
+
+Full change log: [CHANGELOG](./CHANGELOG.md#201---2026-11-29).
 
 ---
 
@@ -172,6 +184,8 @@ Download from [this repo's Releases](https://github.com/deufe/ackem/releases):
 | File | Size | SHA256 |
 |---|---|---|
 | `Ackem-2.0.0-mac-arm64.dmg` | 1.1 GB | `e1c0d8e0e0b6d86e34219e51ac952c13b4915ab39b905e0069d031a20c82598f` |
+
+> v2.0.1 is a source-level update; the installer above is still v2.0.0. To get a v2.0.1 installer, build from the v2.0.1 sources as described in "Build from source" below.
 
 > ⚠️ This is a community build, **not notarized by Apple**. On first launch macOS shows "damaged" or "unidentified developer" — **this is normal, the file is not damaged**. Follow the two steps below.
 
