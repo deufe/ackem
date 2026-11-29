@@ -5,9 +5,9 @@ appId: com.ackem.desktop
 productName: Ackem
 copyright: Copyright © 2026 Ackem contributors
 
-# 版本与 package.json 对齐（发行 v1.0.0）
+# 版本与 package.json 对齐（发行 v2.0.1）
 extraMetadata:
-  version: 2.0.0
+  version: 2.0.1
 
 directories:
   output: dist
