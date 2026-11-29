@@ -1,6 +1,7 @@
 import type { WebContents } from 'electron'
 import { notifyChatStreamStart } from '../openAiSseStream'
 import { findSafeSentenceBreak } from './sentenceBubbleStream'
+import { softenChatPunctuation } from './humanizeReply'
 import {
   findBreakAfter,
   findSoftBreak,
@@ -101,7 +102,8 @@ export function createPacedStreamEmitter(
   const finishBubble = (): void => {
     if (!bubbleOpen) return
     const raw = bubbleText || received.slice(bubbleSentStart, sentLen)
-    const cleaned = stripTrailingSeparators(stripSplitMarkers(raw))
+    const cleanedBase = stripTrailingSeparators(stripSplitMarkers(raw))
+    const cleaned = structured ? cleanedBase : softenChatPunctuation(cleanedBase)
     // 极端情况：整条只有标点，别把气泡清空
     const text = cleaned || stripSplitMarkers(raw)
     if (text) webContents.send('chat:replace', text)

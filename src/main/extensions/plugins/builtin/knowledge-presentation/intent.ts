@@ -47,12 +47,20 @@ export function wantsOrganizeAsCard(msg: string): boolean {
   const t = msg.trim()
   if (!t) return false
   if (/不要\s*知识整理|别\s*知识整理|不用\s*知识整理/u.test(t)) return false
-  return (
-    /整理出来|整理一下|帮我整理|总结成|做成卡|列成卡|输出.*卡|列出来|汇总成/u.test(t) ||
-    /(?:汇总|归纳|梳理).{0,6}(?:一下|出来|成)/u.test(t) ||
-    /(?:什么是|是什么|介绍一下|解释一下|科普一下|讲解一下)\s*\S+/u.test(t) ||
+
+  // 明确要"卡片/整理/清单/表格"：直接出纸面卡
+  const wantsCardFormat =
+    /整理出来|整理一下|帮我整理|总结成|做成卡|列成卡|输出.*卡|列出来|汇总成|列个清单|列一下清单|表格|大纲/u.test(t) ||
+    /(?:汇总|归纳|梳理).{0,6}(?:一下|出来|成)/u.test(t)
+  if (wantsCardFormat) return true
+
+  // "什么是 / 介绍一下"这类定义式提问：只有明确要深入/系统讲解时才出卡，
+  // 否则先按聊天短答（否则随口一问就变百科全书，出戏）
+  const asksDefinition =
+    /(?:什么是|是什么|介绍一下|解释一下|科普一下|讲解一下|怎么回事)\s*\S+/u.test(t) ||
     /(?:帮我|给我|给我讲讲|帮我讲讲|跟我说说)\s*(?:介绍|解释|科普|讲解)/u.test(t)
-  )
+  if (!asksDefinition) return false
+  return /详细|具体|系统|展开|深入|原理|机制|区别|对比|分类|历史|背景|来源|组成|步骤|方法|有哪些/u.test(t)
 }
 
 export type ContentAction =
@@ -280,6 +288,17 @@ export function detectKnowledgeWorkIntent(
   }
 
   return null
+}
+
+/**
+ * 闲聊里的随口提问：应该按聊天短答，不走纸面卡长文。
+ * 判定很窄——短句 + 像个问句 + 没有显式的深度/格式要求。
+ */
+export function isCasualChatQuestion(msg: string): boolean {
+  const t = msg.trim()
+  if (!t || t.length > 40) return false
+  if (/(?:整理|总结|归纳|梳理|科普|详细|清单|表格|对比|原理|机制|区别|大纲)/u.test(t)) return false
+  return /[?？]\s*$/u.test(t) || /(?:为什么|怎么会|怎么|啥|什么|哪里|哪儿|是不是|能不能)/u.test(t)
 }
 
 /** 是否触发知识整理纸面卡（仅 organize_existing 或用户显式 force_on） */

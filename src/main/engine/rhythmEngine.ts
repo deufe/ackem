@@ -133,7 +133,7 @@ function chatterDecision(stage: string): RhythmDecision {
     count,
     separator: '[SPLIT]',
     maxCharsPerMsg: 25,
-    instruction: `用碎碎念模式回复，分${count}条短句，每条不超过25字；每条句子必须有标点：句中换气用逗号，句末用句号/问号/省略号收住。用 [SPLIT] 分隔，像真人微信连发消息一样。（用户明确要表格/清单/代码/长文时按需要写，不受字数限制）`,
+    instruction: `用碎碎念模式回复，分${count}条短句，每条不超过25字；标点按聊天习惯：该停用逗号隔一下，句末不加句号也行，用 ~、…、！！、？？ 或表情收住都自然，只要别把两句黏成一串。用 [SPLIT] 分隔，像真人微信连发消息一样。（用户明确要表格/清单/代码/长文时按需要写，不受字数限制）`,
   }
 }
 

@@ -1,10 +1,14 @@
 import { stripSplitMarkers } from '../chat/pacedStreamEmitter'
 import { stripChannelControlTags } from './channelControlTags'
+import { softenChatPunctuation } from '../chat/humanizeReply'
 
 const CONTROL_TAG_RE = /\[(?:SPLIT|emoji:[^\]]+|sticker:[a-zA-Z0-9_-]+)\]/gi
 
 /** 单条微信 bubble：去 markdown / 控制 tag，保留 emoji */
 export function formatBubbleForWeixin(raw: string, maxLen = 3800): string {
+  // 列表 / 代码这类结构化内容原样保留，不做标点软化
+  const isStructured =
+    /```/.test(raw) || /(^|\n)\s*(?:[-*+]\s+|\d+\.\s+)/.test(raw)
   let text = stripChannelControlTags(raw.replace(CONTROL_TAG_RE, '').trim())
   // 先把 ``` 围栏代码块摘出来：下面去 markdown 的规则会把三个反引号当成
   // 行内代码吃掉一个，导致微信里收到的代码少反引号、还混进逗号。
@@ -27,6 +31,8 @@ export function formatBubbleForWeixin(raw: string, maxLen = 3800): string {
 
   // 还原代码块（原样保留，不再走 markdown 清理）
   text = text.replace(/\u0000FENCE(\d+)\u0000/g, (_, i: string) => fences[Number(i)] ?? '')
+
+  if (!isStructured) text = softenChatPunctuation(text)
 
   if (text.length <= maxLen) return text
   return `${text.slice(0, maxLen - 1)}…`

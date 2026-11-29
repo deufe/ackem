@@ -10,6 +10,7 @@ import {
   type KnowledgeSessionPrefs
 } from './overrides'
 import {
+  isCasualChatQuestion,
   isKnowledgeSeekingIntent,
   extractOrganizeTopicFromMessage,
   resolveOrganizeTopic,
@@ -60,6 +61,12 @@ class KnowledgePresentationPlugin {
     const { stripped, turnOverride } = applyKnowledgeUserMessage(input.userText, prefs)
     const autoWants = isKnowledgeSeekingIntent(input.workIntent)
     const trimmed = input.userText.trim()
+
+    // 闲聊里的随口提问：先按聊天短答，不生成纸面卡（避免百科腔出戏）
+    if (isCasualChatQuestion(trimmed)) {
+      log.info('闲聊提问，跳过纸面卡', { userText: trimmed.slice(0, 80) })
+      return { userTextForLlm: stripped }
+    }
 
     // 整理已有内容（指代上文 / 刚搜到的结果）→ 知识整理，禁止二次联网
     if (wantsOrganizeExistingContent(trimmed, input.recentMessages)) {

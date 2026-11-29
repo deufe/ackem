@@ -94,6 +94,22 @@ export function stripTrailingSeparators(text: string): string {
   return text.replace(TRAILING_SEPARATORS_RE, '')
 }
 
+/**
+ * 聊天气泡的标点软化（确定性后处理，不依赖模型自觉）：
+ * - 句子中间的中文句号 → 逗号（"我去吃饭了。你要来吗" → "我去吃饭了，你要来吗"）
+ * - 气泡结尾（含表情/空白之后）的中文句号 → 直接去掉
+ * 只处理中文句号；省略号、问号、感叹号、波浪号保持原样。
+ */
+export function softenChatPunctuation(text: string): string {
+  if (!text) return text
+  let out = text.replace(/。{2,}/gu, '。')
+  // ① 结尾（含空白/表情之后）的句号直接去掉
+  out = out.replace(/。+(?=[\s\p{Extended_Pictographic}]*$)/gu, '')
+  // ② 其余句中的句号改成逗号（"我去吃饭了。你要来吗" → "我去吃饭了，你要来吗"）
+  out = out.replace(/。/gu, '，')
+  return out
+}
+
 /** 文本里是否已经有任何停顿标点 */
 export function hasBreathPunctuation(text: string): boolean {
   return ANY_BREATH_RE.test(text)
