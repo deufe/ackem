@@ -183,9 +183,7 @@ Download from [this repo's Releases](https://github.com/deufe/ackem/releases):
 
 | File | Size | SHA256 |
 |---|---|---|
-| `Ackem-2.0.0-mac-arm64.dmg` | 1.1 GB | `e1c0d8e0e0b6d86e34219e51ac952c13b4915ab39b905e0069d031a20c82598f` |
-
-> v2.0.1 is a source-level update; the installer above is still v2.0.0. To get a v2.0.1 installer, build from the v2.0.1 sources as described in "Build from source" below.
+| `Ackem-2.0.1-mac-arm64.dmg` | 355 MB | `c0c6062de9f0939131297925c53ce14d9eb1599cc59f3e022ec8187d8d4f472f` |
 
 > ⚠️ This is a community build, **not notarized by Apple**. On first launch macOS shows "damaged" or "unidentified developer" — **this is normal, the file is not damaged**. Follow the two steps below.
 
