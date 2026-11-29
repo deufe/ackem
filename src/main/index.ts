@@ -69,6 +69,43 @@ function markAllBootStepsDone(): void {
   broadcastToRenderers('boot:step', { steps: bootSteps.map((s) => ({ ...s })), allReady: true })
 }
 
+let codeWindow: BrowserWindow | null = null
+
+/** 独立的 Ackem Code 窗口：编程工作台与聊天分窗，避免消息混杂 */
+function openAckemCodeWindow(): void {
+  if (codeWindow && !codeWindow.isDestroyed()) {
+    if (codeWindow.isMinimized()) codeWindow.restore()
+    codeWindow.show()
+    codeWindow.focus()
+    return
+  }
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  const win = new BrowserWindow({
+    width: 1180,
+    height: 780,
+    minWidth: 960,
+    minHeight: 640,
+    title: 'Ackem Code',
+    backgroundColor: '#0f0d14',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+  codeWindow = win
+  win.on('closed', () => {
+    codeWindow = null
+  })
+  if (devUrl) {
+    void win.loadURL(`${devUrl}?tab=code`)
+  } else {
+    void win.loadFile(join(__dirname, '../renderer/index.html'), { search: 'tab=code' })
+  }
+  log.info('ackem code window opened')
+}
+
 function createWindow(): void {
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   const windowIcon = loadWindowIcon()
@@ -245,6 +282,7 @@ app.whenReady().then(async () => {
     log.warn('memory job runner failed to start', { error: String(e) })
   }
 
+  ipcMain.handle('code:open-window', () => openAckemCodeWindow())
   registerIpc()
   registerUiIpc()
 

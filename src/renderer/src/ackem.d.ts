@@ -351,6 +351,8 @@ export type CreatorMemoryUiBundle = {
 }
 
 export type AckemApi = {
+  /** 打开/聚焦独立的 Ackem Code 窗口（代码与聊天分窗） */
+  openCodeWindow?: () => Promise<void>
   webSearch: {
     status: () => Promise<import('../../shared/webSearch').WebSearchStatus>
     pending: () => Promise<import('../../shared/webSearch').WebSearchSetupRequest[]>

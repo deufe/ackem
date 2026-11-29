@@ -86,11 +86,22 @@ export default function App(): JSX.Element {
   const setTab = useAppStore((s) => s.setTab)
   const requestChatInputFocus = useAppStore((s) => s.requestChatInputFocus)
   const setSelectedGameId = useAppStore((s) => s.setSelectedGameId)
+  /** 当前是否运行在独立的 Ackem Code 窗口（?tab=code）：那种窗口只显示代码工作台 */
+  const isCodeWindow =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'code'
   const handleTab = (t: typeof tab) => {
+    // 代码工作台单独开窗，聊天窗口不再被代码消息挤在一起
+    if (t === 'code' && !isCodeWindow) {
+      void window.ackem.openCodeWindow?.()
+      return
+    }
     setTab(t)
     if (t === 'chat') requestChatInputFocus()
     if (t === 'gamemode') setSelectedGameId(null)
   }
+  useEffect(() => {
+    if (isCodeWindow) setTab('code')
+  }, [isCodeWindow, setTab])
   const setSettings = useAppStore((s) => s.setSettings)
   const pushToast = useAppStore((s) => s.pushToast)
   const toast = useAppStore((s) => s.toast)
@@ -259,7 +270,7 @@ export default function App(): JSX.Element {
           .join(' ')}
         aria-hidden={theaterOpen ? true : undefined}
       >
-        <NavBar tab={tab} onTab={handleTab} />
+        {!isCodeWindow && <NavBar tab={tab} onTab={handleTab} />}
         <div className="app-main bg-surface">
           {tab === 'chat' && (
             <div className="relative flex min-h-0 min-w-0 flex-1">

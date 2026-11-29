@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Tray, Menu, nativeImage } from 'electron'
+import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } from 'electron'
 import { join } from 'node:path'
 import { resolvePreloadPath, resolveRendererHtml } from './outPaths'
 import { registerBundledNativeDllPaths } from './nativeDllPath'
@@ -28,7 +28,43 @@ let ipcReady = false
 let pendingSecondInstance = false
 
 let mainWindow: BrowserWindow | null = null
+let codeWindow: BrowserWindow | null = null
 let tray: Tray | null = null
+
+/** 独立的 Ackem Code 窗口：编程工作台与聊天分窗，避免消息混杂 */
+function openAckemCodeWindow(): void {
+  if (codeWindow && !codeWindow.isDestroyed()) {
+    if (codeWindow.isMinimized()) codeWindow.restore()
+    codeWindow.show()
+    codeWindow.focus()
+    return
+  }
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  const win = new BrowserWindow({
+    width: 1180,
+    height: 780,
+    minWidth: 960,
+    minHeight: 640,
+    title: 'Ackem Code',
+    backgroundColor: '#0f0d14',
+    webPreferences: {
+      preload: resolvePreloadPath('index.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+  codeWindow = win
+  win.on('closed', () => {
+    codeWindow = null
+  })
+  if (devUrl) {
+    void win.loadURL(`${devUrl}?tab=code`)
+  } else {
+    void win.loadFile(resolveRendererHtml('index.html'), { search: 'tab=code' })
+  }
+  log.info('ackem code window opened')
+}
 
 function focusOrCreateMainWindow(): void {
   if (!ipcReady) {
@@ -174,6 +210,7 @@ export function runMainApplication(): void {
   ensureDataLayout(dataRoot)
   setLogDir(join(dataRoot, 'logs'))
 
+  ipcMain.handle('code:open-window', () => openAckemCodeWindow())
   registerIpc()
   ipcReady = true
   registerUiIpc()

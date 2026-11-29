@@ -949,6 +949,8 @@ contextBridge.exposeInMainWorld('ackem', {
     getOfflineReplay: () => ipcRenderer.invoke('social:getOfflineReplay'),
     ackOfflineReplay: () => ipcRenderer.invoke('social:ackOfflineReplay')
   },
+  /** 打开/聚焦独立的 Ackem Code 窗口（代码与聊天分窗，避免消息混杂） */
+  openCodeWindow: (): Promise<void> => ipcRenderer.invoke('code:open-window'),
   ui: {
     getTheme: (): Promise<'light' | 'dark'> =>
       ipcRenderer.invoke('ui:getTheme').then((r: { mode?: string }) =>
